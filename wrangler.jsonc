@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ashifsheriff-art",
+  "compatibility_date": "2026-11-29",
+  "observability": { "enabled": true },
+  "assets": { "directory": "." }
+}

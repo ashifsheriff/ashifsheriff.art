@@ -5,3 +5,7 @@
 # Local Netlify folder
 .netlify
 __pycache__/
+
+# Wrangler
+.wrangler
+node_modules

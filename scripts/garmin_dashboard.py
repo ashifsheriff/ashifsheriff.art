@@ -9,9 +9,13 @@ Reuses the same cached Garmin Connect session the `garmin_mcp` MCP server
 already uses (~/.garminconnect), so no password lives in this script.
 Fetches a curated snapshot of health/fitness data, renders it into a static
 `garmin/index.html` (+ `garmin/data.json`) in this repo, then commits and
-pushes just that directory so Netlify redeploys ashifsheriff.art.
+(only with --push) pushes just that directory so the site redeploys.
 
-Run manually:   uv run scripts/garmin_dashboard.py
+Pushing is OFF by default: every push triggers a full site deploy, and the
+daily automatic pushes used up hosting deploy quotas.
+
+Run manually:   uv run scripts/garmin_dashboard.py           # render locally only
+                uv run scripts/garmin_dashboard.py --push    # render + commit + push
 Run by launchd: see ~/Library/LaunchAgents/com.ashifsheriff.garmin-dashboard.plist
 
 The curated-field extraction below intentionally mirrors the parsing logic
@@ -761,6 +765,7 @@ def deploy(commit_message: str) -> None:
 # --------------------------------------------------------------------------
 
 def main() -> int:
+    push = "--push" in sys.argv[1:]
     try:
         garmin = Garmin()
         garmin.login(TOKEN_STORE)
@@ -781,6 +786,10 @@ def main() -> int:
     (GARMIN_DIR / "data.json").write_text(json.dumps(data, indent=2, default=str))
     (GARMIN_DIR / "index.html").write_text(render_html(data))
     log.info("Rendered dashboard for %s", today.isoformat())
+
+    if not push:
+        print(f"Garmin dashboard rendered for {today.isoformat()} (not pushed; use --push to deploy).")
+        return 0
 
     try:
         deploy(f"Update Garmin dashboard - {today.isoformat()}")

@@ -310,6 +310,11 @@ a {
   opacity: 0.95;
 }
 
+/* Portrait product photos: the pieces sit low in the frame */
+.work-item img {
+  object-position: 50% 72%;
+}
+
 .work-item:hover img,
 .work-item:hover video {
   transform: scale(1.04);

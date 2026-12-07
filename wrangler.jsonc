@@ -1,7 +1,13 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ashifsheriff-art",
+  "main": "src/worker.js",
   "compatibility_date": "2026-11-29",
   "observability": { "enabled": true },
-  "assets": { "directory": "." }
+  "assets": { "directory": ".", "binding": "ASSETS" },
+  "vars": {
+    // Google Sheet → File → Share → Publish to web → shop tab → CSV. Paste the link here.
+    // Leave empty to use the fallback list in products.js.
+    "SHEET_CSV_URL": ""
+  }
 }

@@ -1063,3 +1063,36 @@ a {
     font-size: 11px;
   }
 }
+
+/* ─────────────────────────────────────────
+   Shop states (Razorpay payment links)
+───────────────────────────────────────── */
+a.add-to-bag-btn {
+  display: block;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.shop-card.is-sold img,
+.shop-card.is-reserved img {
+  opacity: 0.75;
+}
+
+.product-followup {
+  display: block;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  color: var(--text-main);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-bottom: 12px;
+}
+
+.product-missing,
+.shop-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 80px 0;
+  color: var(--text-muted);
+}

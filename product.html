@@ -23,14 +23,6 @@
         <a href="writing.html">Writing</a>
         <a href="index.html#contact">Contact</a>
       </div>
-      <button class="cart-icon-btn" aria-label="Bag">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
-          <line x1="3" y1="6" x2="21" y2="6"/>
-          <path d="M16 10a4 4 0 01-8 0"/>
-        </svg>
-        <span class="cart-count" style="display:none"></span>
-      </button>
     </nav>
   </header>
 
@@ -55,110 +47,79 @@
     document.getElementById('year').textContent = new Date().getFullYear();
   </script>
   <script src="products.js"></script>
-  <script src="cart.js"></script>
+  <script src="shop-data.js"></script>
   <script>
-    // Parse product id from URL
-    const params = new URLSearchParams(window.location.search);
-    const productId = params.get('id');
-    const product = PRODUCTS.find(p => p.id === productId);
-
-    if (!product) {
-      document.getElementById('product-layout').innerHTML = `
-        <div style="grid-column: span 2; text-align: center; padding: 80px 0; color: var(--text-muted);">
-          <p>Product not found. <a href="shop.html">Return to Shop</a></p>
-        </div>`;
-    } else {
-      // Update page title
-      document.title = `${product.name} — Ashif Sheriff`;
-
-      const sold = product.status === 'sold';
-      const inCart = Cart.get().includes(product.id);
-
-      // Build thumbnails HTML
-      const thumbsHTML = product.images.length > 1
-        ? `<div class="product-thumbnails">
-            ${product.images.map((img, i) => `
-              <img
-                src="./images/${img}"
-                alt="${product.name} view ${i + 1}"
-                class="product-thumb ${i === 0 ? 'active' : ''}"
-                onclick="switchImage(this, './images/${img}')"
-                loading="lazy"
-              />
-            `).join('')}
-           </div>`
-        : '';
-
-      // Button state
-      const btnText = sold ? 'Sold' : (inCart ? 'Added to Bag ✓' : 'Add to Bag');
-      const btnClass = sold ? 'button add-to-bag-btn' : (inCart ? 'button add-to-bag-btn added' : 'button add-to-bag-btn');
-
-      document.getElementById('product-layout').innerHTML = `
-        <div class="product-gallery">
-          <img
-            id="product-main-img"
-            class="product-main-img"
-            src="./images/${product.images[0]}"
-            alt="${product.name}"
-            loading="eager"
-          />
-          ${thumbsHTML}
-        </div>
-
-        <div class="product-info">
-          <span class="product-type">${product.type}</span>
-          <h1 class="product-name">${product.name}</h1>
-          <p class="product-price">₹${product.price.toLocaleString()}</p>
-
-          <hr class="product-divider" />
-
-          <p class="product-description">${product.description}</p>
-
-          <div class="product-meta">
-            <div class="product-meta-row">
-              <span class="product-meta-label">Dimensions</span>
-              <span class="product-meta-value">${product.dimensions}</span>
-            </div>
-            <div class="product-meta-row">
-              <span class="product-meta-label">Material</span>
-              <span class="product-meta-value">${product.material}</span>
-            </div>
-          </div>
-
-          <button
-            id="add-to-bag-btn"
-            class="${btnClass}"
-            onclick="handleAddToBag()"
-            ${sold ? 'disabled' : ''}
-          >${btnText}</button>
-
-          <p class="product-note">
-            ${sold ? 'This piece has been sold.' : 'Shipping worldwide · Enquire for international rates'}
-          </p>
-        </div>
-      `;
-    }
-
     function switchImage(thumb, src) {
       document.getElementById('product-main-img').src = src;
       document.querySelectorAll('.product-thumb').forEach(t => t.classList.remove('active'));
       thumb.classList.add('active');
     }
 
-    function handleAddToBag() {
-      const btn = document.getElementById('add-to-bag-btn');
-      if (!btn || btn.disabled) return;
+    (async () => {
+      const layout = document.getElementById('product-layout');
+      const id = new URLSearchParams(window.location.search).get('id');
+      const product = (await Shop.load()).find(p => p.id === id);
 
-      Cart.add(product.id);
-      btn.textContent = 'Added to Bag ✓';
-      btn.classList.add('added');
-      btn.disabled = true;
+      if (!product) {
+        layout.innerHTML = `
+          <div class="product-missing">
+            <p>This piece isn't in the shop any more. <a href="shop.html">Return to Shop</a></p>
+          </div>`;
+        return;
+      }
 
-      // Re-enable after 2s (allow re-open of drawer instead)
-      setTimeout(() => {
-        btn.disabled = false;
-      }, 2000);
-    }
+      const e = Shop.esc;
+      const act = Shop.action(product);
+      document.title = `${product.name} — Ashif Sheriff`;
+
+      const thumbs = product.images.length > 1
+        ? `<div class="product-thumbnails">
+            ${product.images.map((src, i) => `
+              <img src="${e(Shop.img(src))}" alt="${e(product.name)} view ${i + 1}"
+                   class="product-thumb ${i === 0 ? 'active' : ''}"
+                   onclick="switchImage(this, this.src)" loading="lazy" />`).join('')}
+           </div>`
+        : '';
+
+      const meta = [['Dimensions', product.dimensions], ['Material', product.material]]
+        .filter(([, v]) => v)
+        .map(([k, v]) => `
+          <div class="product-meta-row">
+            <span class="product-meta-label">${k}</span>
+            <span class="product-meta-value">${e(v)}</span>
+          </div>`).join('');
+
+      const available = product.status === 'available';
+      const button = act.buy || (available && act.href)
+        ? `<a class="button add-to-bag-btn" href="${e(act.href)}"${act.buy ? ' rel="noopener"' : ''}>${act.label}</a>`
+        : `<button class="button add-to-bag-btn" disabled>${act.label}</button>`;
+      const followUp = act.cta
+        ? `<a class="product-followup" href="${e(act.href)}">${act.cta} →</a>`
+        : '';
+
+      layout.innerHTML = `
+        <div class="product-gallery">
+          <img id="product-main-img" class="product-main-img"
+               src="${e(Shop.img(product.images[0] || ''))}" alt="${e(product.name)}" loading="eager" />
+          ${thumbs}
+        </div>
+
+        <div class="product-info">
+          <span class="product-type">${e(product.type)}</span>
+          <h1 class="product-name">${e(product.name)}</h1>
+          <p class="product-price">${available ? e(Shop.price(product)) : act.label}</p>
+
+          <hr class="product-divider" />
+
+          <p class="product-description">${e(product.description)}</p>
+
+          <div class="product-meta">${meta}</div>
+
+          ${button}
+          ${followUp}
+          <p class="product-note">${act.note}</p>
+        </div>`;
+    })();
   </script>
 </body>
 

@@ -23,14 +23,6 @@
         <a href="writing.html">Writing</a>
         <a href="index.html#contact">Contact</a>
       </div>
-      <button class="cart-icon-btn" aria-label="Bag">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
-          <line x1="3" y1="6" x2="21" y2="6"/>
-          <path d="M16 10a4 4 0 01-8 0"/>
-        </svg>
-        <span class="cart-count" style="display:none"></span>
-      </button>
     </nav>
   </header>
 
@@ -60,28 +52,28 @@
     document.getElementById('year').textContent = new Date().getFullYear();
   </script>
   <script src="products.js"></script>
-  <script src="cart.js"></script>
+  <script src="shop-data.js"></script>
   <script>
-    // Render product grid
-    const grid = document.getElementById('shop-grid');
+    (async () => {
+      const grid = document.getElementById('shop-grid');
+      const products = await Shop.load();
+      const badge = { sold: 'Sold', reserved: 'Reserved' };
 
-    PRODUCTS.forEach(product => {
-      const sold = product.status === 'sold';
-      const card = document.createElement('a');
-      card.href = `product.html?id=${product.id}`;
-      card.className = 'shop-card';
-      card.innerHTML = `
-        <div class="shop-card-img-wrap">
-          <img src="./images/${product.images[0]}" alt="${product.name}" loading="lazy" />
-          ${sold ? '<span class="sold-badge">Sold</span>' : ''}
-        </div>
-        <div class="shop-card-info">
-          <span class="shop-card-name">${product.name}</span>
-          <span class="shop-card-price">${sold ? 'Sold' : '₹' + product.price.toLocaleString()}</span>
-        </div>
-      `;
-      grid.appendChild(card);
-    });
+      grid.innerHTML = products.map(p => {
+        const label = badge[p.status];
+        return `
+          <a class="shop-card${label ? ' is-' + p.status : ''}" href="product.html?id=${encodeURIComponent(p.id)}">
+            <div class="shop-card-img-wrap">
+              <img src="${Shop.esc(Shop.img(p.images[0] || ''))}" alt="${Shop.esc(p.name)}" loading="lazy" />
+              ${label ? `<span class="sold-badge">${label}</span>` : ''}
+            </div>
+            <div class="shop-card-info">
+              <span class="shop-card-name">${Shop.esc(p.name)}</span>
+              <span class="shop-card-price">${label || Shop.esc(Shop.price(p))}</span>
+            </div>
+          </a>`;
+      }).join('') || '<p class="shop-empty">New pieces coming soon.</p>';
+    })();
   </script>
 </body>
 

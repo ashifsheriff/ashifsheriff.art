@@ -10,7 +10,8 @@ const PRODUCTS = [
     "description": "Thrown in stoneware and painted with gestural iron-oxide marks before reduction firing. The marks draw from scripts seen in dreams — each one unrepeatable. Cone 10 reduction.",
     "dimensions": "H: 22cm  ·  W: 18cm",
     "material": "Stoneware, iron oxide slip, reduction fired",
-    "status": "available"
+    "status": "available",
+    "buy_url": ""
   },
   {
     "id": "striped-sculptural-form",
@@ -24,7 +25,8 @@ const PRODUCTS = [
     "description": "A hand-built sculptural vessel fired in a wood kiln. The striped surface is the result of layered slip application and natural flame markings — no two fires produce the same result.",
     "dimensions": "H: 18cm  ·  W: 24cm",
     "material": "Stoneware, natural ash glaze, wood fired",
-    "status": "available"
+    "status": "available",
+    "buy_url": ""
   },
   {
     "id": "ring-vessel-i",
@@ -38,7 +40,8 @@ const PRODUCTS = [
     "description": "A torus-form vessel thrown and altered on the wheel. The orange-flashed interior contrasts with the dark iron exterior — a dialogue between inside and outside.",
     "dimensions": "H: 12cm  ·  W: 26cm",
     "material": "Stoneware, shino glaze, reduction fired",
-    "status": "available"
+    "status": "available",
+    "buy_url": ""
   },
   {
     "id": "red-ochre-cup",
@@ -52,7 +55,8 @@ const PRODUCTS = [
     "description": "A generous cup for daily ritual. The body is painted in iron-oxide washes before firing, leaving dark brush marks that shift from red to black across the form.",
     "dimensions": "H: 10cm  ·  W: 9cm  ·  300ml",
     "material": "Stoneware, iron oxide, reduction fired",
-    "status": "available"
+    "status": "available",
+    "buy_url": ""
   },
   {
     "id": "ash-bowl",
@@ -66,7 +70,8 @@ const PRODUCTS = [
     "description": "A wide shallow bowl fired with natural ash glaze. The interior pools of amber and charcoal are formed entirely by the kiln atmosphere — impossible to predict, impossible to repeat.",
     "dimensions": "H: 7cm  ·  W: 28cm",
     "material": "Stoneware, natural ash glaze, wood fired",
-    "status": "available"
+    "status": "available",
+    "buy_url": ""
   },
   {
     "id": "matte-cylinder",
@@ -79,7 +84,8 @@ const PRODUCTS = [
     "description": "A clean cylindrical vessel with a speckled matte black surface. Minimal form, maximum presence. Holds flowers, pencils, or nothing at all.",
     "dimensions": "H: 16cm  ·  W: 10cm",
     "material": "Stoneware, matte iron glaze, electric fired",
-    "status": "available"
+    "status": "available",
+    "buy_url": ""
   },
   {
     "id": "ring-vessel-ii",
@@ -92,7 +98,8 @@ const PRODUCTS = [
     "description": "A heavily textured ring form — the exterior surface carved with deep vertical grooves, the interior lined in copper-red. A rare combination of brutalist exterior and refined interior.",
     "dimensions": "H: 11cm  ·  W: 22cm",
     "material": "Stoneware, copper glaze interior, reduction fired",
-    "status": "available"
+    "status": "available",
+    "buy_url": ""
   },
   {
     "id": "terracotta-pitcher",
@@ -105,6 +112,7 @@ const PRODUCTS = [
     "description": "A hand-thrown pitcher in terracotta with a bold pulled handle. The surface carries the natural marks of throwing and burnishing — warm, tactile, domestic.",
     "dimensions": "H: 20cm  ·  W: 14cm  ·  1L",
     "material": "Terracotta, unglazed, burnished",
-    "status": "available"
+    "status": "available",
+    "buy_url": ""
   }
 ];

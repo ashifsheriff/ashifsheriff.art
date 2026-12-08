@@ -121,6 +121,8 @@
             placeholder="Tell me about your project..."></textarea>
         </label>
 
+        <input type="text" name="_honey" class="form-honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
         <button class="button submit-btn" type="submit">Send Message</button>
 
         <p id="formStatus" class="form-status" aria-live="polite"></p>
@@ -136,6 +138,13 @@
   </section>
 
   <footer class="site-footer">
+    <nav class="footer-links" aria-label="Shop policies">
+      <a href="contact.html">Contact</a>
+      <a href="shipping.html">Shipping</a>
+      <a href="refunds.html">Refunds &amp; Returns</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
     <p>&copy; <span id="year"></span> Ashif Sheriff. All rights reserved.</p>
   </footer>
 
@@ -153,21 +162,8 @@
     }
     window.addEventListener('scroll', updateHeader, { passive: true });
     updateHeader();
-
-    // Contact form
-    const form = document.getElementById("contactForm");
-    const statusEl = document.getElementById("formStatus");
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (!form.checkValidity()) {
-        statusEl.textContent = "Please check your inputs.";
-        return;
-      }
-      statusEl.textContent = "Thank you. Your message has been sent.";
-      statusEl.style.color = "green";
-      form.reset();
-    });
   </script>
+  <script src="contact.js"></script>
 </body>
 
 </html>

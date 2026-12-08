@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — Ashif Sheriff</title>
+  <meta name="description" content="Get in touch with Ashif Sheriff about commissions, collaborations or orders." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <header class="site-header static-nav" id="site-header">
+    <nav class="nav">
+      <div class="nav-links">
+        <a href="index.html#about">About</a>
+        <a href="index.html#work">Work</a>
+        <a href="shop.html">Shop</a>
+        <a href="writing.html">Writing</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="legal-page">
+    <h1>Contact</h1>
+    <p class="legal-updated">Last updated 8 December 2026</p>
+
+    <p>For commissions, collaborations, questions about a piece or an order, send a message below or email me directly. I usually reply within 2 working days.</p>
+
+    <section class="legal-contact">
+      <p><strong>Ashif Sheriff</strong> (individual seller)<br />
+      Rustam Bagh Layout, Bengaluru, Karnataka 560017, India<br />
+      Email: <a href="mailto:ashif.sheriff@gmail.com">ashif.sheriff@gmail.com</a></p>
+    </section>
+
+    <form id="contactForm" class="form legal-form">
+      <label>
+        <span>Name</span>
+        <input name="name" type="text" required minlength="2" placeholder="Your name" autocomplete="name" />
+      </label>
+      <label>
+        <span>Email</span>
+        <input name="email" type="email" required placeholder="your@email.com" autocomplete="email" />
+      </label>
+      <label>
+        <span>Message</span>
+        <textarea name="message" rows="5" required minlength="10" placeholder="Tell me about your project or question..."></textarea>
+      </label>
+      <input type="text" name="_honey" class="form-honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <button class="button submit-btn" type="submit">Send Message</button>
+      <p id="formStatus" class="form-status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="footer-links" aria-label="Shop policies">
+      <a href="contact.html">Contact</a>
+      <a href="shipping.html">Shipping</a>
+      <a href="refunds.html">Refunds &amp; Returns</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+    <p>&copy; <span id="year"></span> Ashif Sheriff. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+  <script src="contact.js"></script>
+</body>
+
+</html>

@@ -4,170 +4,227 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ashif Sheriff — Ceramic Artist</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>Ashif Sheriff — Virtual Gallery</title>
+  <meta name="description" content="The virtual gallery of ceramic artist Ashif Sheriff, Bengaluru. Step inside to the gallery, the shop, writing, or about." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap"
-    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --metal: #cdd1d5;
+      --etch: #4b5158;
+      --etch-soft: #5f656c;
+      --lift: rgba(255, 255, 255, .75);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body { height: 100%; overflow: hidden; }
+
+    body {
+      background: var(--metal);
+      color: var(--etch);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* brushed aluminium, drawn once per size by lobby.js */
+    #metal {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* the light catching the brushed grain; it drifts with the pointer */
+    .sheen {
+      position: fixed;
+      inset: 0 -30%;
+      pointer-events: none;
+      background: linear-gradient(100deg,
+          rgba(255, 255, 255, 0) 18%,
+          rgba(255, 255, 255, .16) 31%,
+          rgba(255, 255, 255, 0) 42%,
+          rgba(255, 255, 255, 0) 60%,
+          rgba(255, 255, 255, .08) 70%,
+          rgba(255, 255, 255, 0) 80%);
+      mix-blend-mode: soft-light;
+      will-change: transform;
+    }
+
+    #lobby {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    #lobby:active { cursor: grabbing; }
+
+    /* engraved type: dark letters with a light edge below, as if cut into the plate */
+    .etched {
+      color: var(--etch);
+      text-shadow: 0 1px 0 var(--lift), 0 -1px 0 rgba(0, 0, 0, .08);
+    }
+
+    .wordmark {
+      position: fixed;
+      bottom: 28px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-family: 'Michroma', sans-serif;
+      font-weight: 400;
+      font-size: 11px;
+      letter-spacing: .42em;
+      text-transform: uppercase;
+      z-index: 3;
+      pointer-events: none;
+      transition: opacity .5s ease;
+    }
+
+    .wordmark span {
+      display: block;
+      margin-top: 8px;
+      font-size: 7.5px;
+      letter-spacing: .6em;
+      color: var(--etch-soft);
+    }
+
+    .hint {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 88px;
+      text-align: center;
+      font-family: 'Michroma', sans-serif;
+      font-size: 8px;
+      letter-spacing: .38em;
+      text-transform: uppercase;
+      color: var(--etch-soft);
+      z-index: 3;
+      pointer-events: none;
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: .5; }
+      50% { opacity: 1; }
+    }
+
+    /* ── doorway labels: real links, placed under each doorway by lobby.js ── */
+    .doors { list-style: none; }
+
+    .doors a {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 2;
+      opacity: 0;
+      transform-origin: 50% 0;
+      text-align: center;
+      text-decoration: none;
+      white-space: nowrap;
+      padding: 6px 12px 12px;
+      will-change: transform, opacity;
+      pointer-events: none;
+    }
+
+    body.in-rooms .doors a { pointer-events: auto; }
+
+    .door-name {
+      display: block;
+      font-family: 'Michroma', sans-serif;
+      font-size: clamp(14px, 1.5vw, 19px);
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      transition: letter-spacing .4s ease;
+    }
+
+    .door-sub {
+      display: block;
+      margin-top: 9px;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--etch-soft);
+      opacity: var(--front, 0);
+    }
+
+    .doors a:hover .door-name,
+    .doors a:focus-visible .door-name { letter-spacing: .36em; }
+
+    .doors a:focus-visible { outline: none; }
+
+    .doors a:focus-visible .door-name {
+      text-decoration: underline;
+      text-underline-offset: 7px;
+    }
+
+    body.leaving .wordmark,
+    body.leaving .hint { opacity: 0; transition: opacity .4s ease; }
+
+    @media (max-width: 640px) {
+      .hint { bottom: 84px; padding: 0 32px; line-height: 2; }
+    }
+
+    noscript .rooms-fallback {
+      position: fixed;
+      inset: 0;
+      z-index: 6;
+      display: flex;
+      gap: 32px;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Michroma', sans-serif;
+      font-size: 16px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    noscript .rooms-fallback a { color: var(--etch); }
+  </style>
 </head>
 
 <body>
-  <header class="site-header" id="site-header">
-    <nav class="nav">
-      <div class="nav-links">
-        <a href="#about">About</a>
-        <a href="#work">Work</a>
-        <a href="shop.html">Shop</a>
-        <a href="writing.html">Writing</a>
-        <a href="#contact">Contact</a>
-      </div>
-    </nav>
-  </header>
+  <canvas id="metal" aria-hidden="true"></canvas>
+  <div class="sheen" id="sheen" aria-hidden="true"></div>
 
-  <section class="hero">
-    <img class="hero-img" src="./images/hero.jpg" alt="Ceramic works in studio" loading="eager" />
-    <div class="hero-overlay"></div>
-    <div class="hero-content">
-      <h1>Ashif Sheriff</h1>
-      <p class="hero-subtitle">Ceramic Artist</p>
+  <h1 class="wordmark etched">Ashif Sheriff<span>Virtual Gallery</span></h1>
+
+  <canvas id="lobby" aria-hidden="true"></canvas>
+
+  <nav aria-label="Rooms of the gallery">
+    <ul class="doors" id="doors">
+      <li><a href="gallery.html" class="etched" data-img="images/work-03.jpg" tabindex="-1">
+        <span class="door-name">Gallery</span><span class="door-sub">Vessels &amp; sculptures</span></a></li>
+      <li><a href="shop.html" class="etched" data-img="images/h01.jpg" tabindex="-1">
+        <span class="door-name">Shop</span><span class="door-sub">Pieces for sale</span></a></li>
+      <li><a href="writing.html" class="etched" tabindex="-1">
+        <span class="door-name">Writing</span><span class="door-sub">Stories &amp; essays</span></a></li>
+      <li><a href="about.html" class="etched" data-img="images/ashif.JPG" tabindex="-1">
+        <span class="door-name">About</span><span class="door-sub">The artist &amp; contact</span></a></li>
+    </ul>
+  </nav>
+
+  <p class="hint" id="hint" aria-live="polite">Scroll, swipe or tap to enter</p>
+
+  <noscript>
+    <div class="rooms-fallback">
+      <a href="gallery.html">Gallery</a><a href="shop.html">Shop</a>
+      <a href="writing.html">Writing</a><a href="about.html">About</a>
     </div>
-    <div class="hero-scroll">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-        <polyline points="6 9 12 15 18 9"/>
-      </svg>
-    </div>
-  </section>
+  </noscript>
 
-  <main class="page">
-    <section id="about" class="section about-section">
-      <div class="about-wrapper">
-        <div class="about-image">
-          <img src="./images/ashif.JPG" alt="Portrait of Ashif Sheriff" loading="eager" />
-        </div>
-        <div class="about-content">
-          <h2>About me</h2>
-          <p>
-            Clay fascinates me because it pulls me fully into the present. My practice focuses on
-            the intersection of functional ware and sculptural forms. Created in my home studio,
-            each piece is unique, bearing the marks of the making process.
-          </p>
-          <p>
-            When I'm not at the wheel, I write stories that often inform the
-            narratives behind my ceramic collections.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section id="work" class="section">
-      <div class="section-header">
-        <h2>Selected Work</h2>
-        <p>A collection of recent vessels and sculptures.</p>
-      </div>
-
-      <div class="work-grid">
-        <div class="work-item">
-          <img src="./images/work-01.jpg" alt="Mushroom incense house with speckled brown ash glaze" loading="eager" />
-        </div>
-        <div class="work-item">
-          <img src="./images/work-02.jpg" alt="Pair of mushroom incense houses in grey and speckled ochre glazes" loading="eager" />
-        </div>
-        <div class="work-item">
-          <img src="./images/work-03.jpg" alt="Mushroom incense house with a rust-red cap and speckled cream body" loading="eager" />
-        </div>
-        <div class="work-item">
-          <img src="./images/work-04.jpg" alt="Grey mushroom incense house with an arched door, incense smoke drifting out" loading="lazy" />
-        </div>
-        <div class="work-item video-item">
-          <video autoplay muted loop playsinline>
-            <source src="./images/vid.mov" type="video/mp4">
-          </video>
-        </div>
-        <div class="work-item">
-          <img src="./images/work-05.jpg" alt="Mushroom incense house with a rust-red cap and dark bronze body, smoke curling past" loading="lazy" />
-        </div>
-        <div class="work-item">
-          <img src="./images/work-06.jpg" alt="Two dark mushroom incense houses with red and ochre caps, wrapped in smoke" loading="lazy" />
-        </div>
-        <div class="work-item">
-          <img src="./images/work-07.jpg" alt="Speckled cream mushroom incense house with a tan cap, smoke rising" loading="lazy" />
-        </div>
-        <div class="work-item">
-          <img src="./images/work-08.jpg" alt="Matte black mushroom incense house with a glossy red cap" loading="lazy" />
-        </div>
-      </div>
-    </section>
-
-    <section id="contact" class="section">
-      <h2>Get in Touch</h2>
-      <p>Interested in a commission or collaboration? Send me a message.</p>
-
-      <form id="contactForm" class="form">
-        <label>
-          <span>Name</span>
-          <input name="name" type="text" required minlength="2" placeholder="Your name" />
-        </label>
-
-        <label>
-          <span>Email</span>
-          <input name="email" type="email" required placeholder="your@email.com" />
-        </label>
-
-        <label>
-          <span>Message</span>
-          <textarea name="message" rows="5" required minlength="10"
-            placeholder="Tell me about your project..."></textarea>
-        </label>
-
-        <button class="button submit-btn" type="submit">Send Message</button>
-
-        <p id="formStatus" class="form-status" aria-live="polite"></p>
-      </form>
-    </section>
-  </main>
-
-  <section class="social-links">
-    <span class="social-label">Follow</span>
-    <a href="https://weeklyprophet.substack.com/" target="_blank" rel="noopener">Substack</a>
-    <a href="https://www.instagram.com/ashifsheriff/" target="_blank" rel="noopener">Instagram</a>
-    <a href="https://www.linkedin.com/in/ashifsheriff/" target="_blank" rel="noopener">LinkedIn</a>
-  </section>
-
-  <footer class="site-footer">
-    <p>&copy; <span id="year"></span> Ashif Sheriff. All rights reserved.</p>
-  </footer>
-
-  <script>
-    document.getElementById("year").textContent = new Date().getFullYear();
-
-    // Nav: transparent over hero, solid after scroll
-    const header = document.getElementById('site-header');
-    function updateHeader() {
-      if (window.scrollY > window.innerHeight - 80) {
-        header.classList.add('scrolled');
-      } else {
-        header.classList.remove('scrolled');
-      }
-    }
-    window.addEventListener('scroll', updateHeader, { passive: true });
-    updateHeader();
-
-    // Contact form
-    const form = document.getElementById("contactForm");
-    const statusEl = document.getElementById("formStatus");
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (!form.checkValidity()) {
-        statusEl.textContent = "Please check your inputs.";
-        return;
-      }
-      statusEl.textContent = "Thank you. Your message has been sent.";
-      statusEl.style.color = "green";
-      form.reset();
-    });
-  </script>
+  <script src="lobby.js"></script>
 </body>
 
 </html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gallery — Ashif Sheriff</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <header class="site-header static-nav" id="site-header">
+    <nav class="nav">
+      <div class="nav-links">
+        <a href="index.html" class="nav-lobby">Lobby</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="shop.html">Shop</a>
+        <a href="writing.html">Writing</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section id="work" class="section">
+      <div class="section-header">
+        <h2>Gallery</h2>
+        <p>A collection of recent vessels and sculptures.</p>
+      </div>
+
+      <div class="work-grid">
+        <div class="work-item">
+          <img src="./images/work-01.jpg" alt="Mushroom incense house with speckled brown ash glaze" loading="eager" />
+        </div>
+        <div class="work-item">
+          <img src="./images/work-02.jpg" alt="Pair of mushroom incense houses in grey and speckled ochre glazes" loading="eager" />
+        </div>
+        <div class="work-item">
+          <img src="./images/work-03.jpg" alt="Mushroom incense house with a rust-red cap and speckled cream body" loading="eager" />
+        </div>
+        <div class="work-item">
+          <img src="./images/work-04.jpg" alt="Grey mushroom incense house with an arched door, incense smoke drifting out" loading="lazy" />
+        </div>
+        <div class="work-item video-item">
+          <video autoplay muted loop playsinline poster="./images/vid-poster.jpg" aria-label="Incense smoke drifting from a ceramic piece">
+            <source src="./images/vid.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="work-item">
+          <img src="./images/work-05.jpg" alt="Mushroom incense house with a rust-red cap and dark bronze body, smoke curling past" loading="lazy" />
+        </div>
+        <div class="work-item">
+          <img src="./images/work-06.jpg" alt="Two dark mushroom incense houses with red and ochre caps, wrapped in smoke" loading="lazy" />
+        </div>
+        <div class="work-item">
+          <img src="./images/work-07.jpg" alt="Speckled cream mushroom incense house with a tan cap, smoke rising" loading="lazy" />
+        </div>
+        <div class="work-item">
+          <img src="./images/work-08.jpg" alt="Matte black mushroom incense house with a glossy red cap" loading="lazy" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="social-links">
+    <span class="social-label">Follow</span>
+    <a href="https://weeklyprophet.substack.com/" target="_blank" rel="noopener">Substack</a>
+    <a href="https://www.instagram.com/ashifsheriff/" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://www.linkedin.com/in/ashifsheriff/" target="_blank" rel="noopener">LinkedIn</a>
+  </section>
+
+  <footer class="site-footer">
+    <nav class="footer-links" aria-label="Shop policies">
+      <a href="contact.html">Contact</a>
+      <a href="shipping.html">Shipping</a>
+      <a href="refunds.html">Refunds &amp; Returns</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+    <p>&copy; <span id="year"></span> Ashif Sheriff. All rights reserved.</p>
+  </footer>
+
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+
+</html>

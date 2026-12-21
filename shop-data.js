@@ -65,18 +65,18 @@ const Shop = (() => {
   // What the buyer can do with a piece, in one place.
   function action(p) {
     if (p.status === 'sold') {
-      return { label: 'Sold', href: 'index.html#contact', cta: 'Ask about similar pieces',
+      return { label: 'Sold', href: 'contact.html', cta: 'Ask about similar pieces',
                note: 'This piece has found a home. Similar work is sometimes available.' };
     }
     if (p.status === 'reserved') {
-      return { label: 'Reserved', href: 'index.html#contact', cta: 'Ask to be told if it frees up',
+      return { label: 'Reserved', href: 'contact.html', cta: 'Ask to be told if it frees up',
                note: 'Someone is holding this piece for now.' };
     }
     if (p.buy_url) {
       return { label: 'Buy now', href: p.buy_url, buy: true,
                note: 'Free shipping within India · Secure payment by Razorpay' };
     }
-    return { label: 'Enquire to buy', href: 'index.html#contact', cta: null,
+    return { label: 'Enquire to buy', href: 'contact.html', cta: null,
              note: 'Free shipping within India' };
   }
 

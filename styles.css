@@ -1096,3 +1096,75 @@ a.add-to-bag-btn {
   padding: 80px 0;
   color: var(--text-muted);
 }
+
+/* ─────────────────────────────────────────
+   Policy & contact pages
+───────────────────────────────────────── */
+.legal-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 140px 24px 80px;
+}
+
+.legal-page h1 {
+  font-size: 44px;
+  margin-bottom: 4px;
+}
+
+.legal-page h2 {
+  font-size: 26px;
+  margin: 40px 0 8px;
+}
+
+.legal-page p,
+.legal-page li {
+  color: var(--text-main);
+  font-size: 15px;
+}
+
+.legal-page a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal-updated {
+  color: var(--text-muted) !important;
+  font-size: 13px !important;
+  margin-bottom: 32px;
+}
+
+.legal-contact {
+  border-left: 2px solid var(--border);
+  padding-left: 16px;
+  margin: 24px 0;
+}
+
+.legal-form {
+  margin: 40px 0 0;
+}
+
+.form-honey {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 24px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+
+.footer-links a {
+  color: var(--text-muted);
+}
+
+.footer-links a:hover {
+  color: var(--text-main);
+}

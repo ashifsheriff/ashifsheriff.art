@@ -8,6 +8,13 @@
   const status = document.getElementById('formStatus');
   const button = form.querySelector('button[type="submit"]');
 
+  // arriving from a piece in the gallery: start the message for them
+  const piece = new URLSearchParams(location.search).get('piece');
+  const message = form.querySelector('textarea[name="message"]');
+  if (piece && message && !message.value) {
+    message.value = `Hello Ashif, I'd like to ask about ${piece.slice(0, 80)} from the gallery.`;
+  }
+
   function show(text, ok) {
     status.textContent = text;
     status.style.color = ok ? 'green' : '#b3261e';

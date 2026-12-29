@@ -121,7 +121,7 @@ const PRODUCTS = [
     "type": "Sculpture · One of a kind",
     "price": null,
     "images": [
-      "work-01.jpg"
+      "shop/mushroom-1.jpg"
     ],
     "description": "A thrown mushroom form with a separate cap, from the mushroom series.",
     "dimensions": "",
@@ -135,7 +135,7 @@ const PRODUCTS = [
     "type": "Sculpture · Set of two",
     "price": null,
     "images": [
-      "work-02.jpg"
+      "shop/mushroom-2.jpg"
     ],
     "description": "Two mushroom forms made to sit together, from the mushroom series.",
     "dimensions": "",
@@ -149,7 +149,7 @@ const PRODUCTS = [
     "type": "Sculpture · One of a kind",
     "price": null,
     "images": [
-      "work-03.jpg"
+      "shop/mushroom-3.jpg"
     ],
     "description": "A pale mushroom form under a dark cap, from the mushroom series.",
     "dimensions": "",
@@ -163,7 +163,7 @@ const PRODUCTS = [
     "type": "Sculpture · One of a kind",
     "price": null,
     "images": [
-      "work-04.jpg"
+      "shop/mushroom-4.jpg"
     ],
     "description": "A mushroom form with an opening in its stem, from the mushroom series.",
     "dimensions": "",
@@ -177,7 +177,7 @@ const PRODUCTS = [
     "type": "Sculpture · One of a kind",
     "price": null,
     "images": [
-      "work-05.jpg"
+      "shop/mushroom-5.jpg"
     ],
     "description": "A two-toned mushroom form with a broad red cap, from the mushroom series.",
     "dimensions": "",
@@ -191,7 +191,7 @@ const PRODUCTS = [
     "type": "Sculpture · Set of two",
     "price": null,
     "images": [
-      "work-06.jpg"
+      "shop/mushroom-6.jpg"
     ],
     "description": "Two small mushroom forms made to sit together, from the mushroom series.",
     "dimensions": "",
@@ -205,7 +205,7 @@ const PRODUCTS = [
     "type": "Sculpture · One of a kind",
     "price": null,
     "images": [
-      "work-07.jpg"
+      "shop/mushroom-7.jpg"
     ],
     "description": "A pale mushroom form with a golden cap, from the mushroom series.",
     "dimensions": "",
@@ -219,7 +219,7 @@ const PRODUCTS = [
     "type": "Sculpture · One of a kind",
     "price": null,
     "images": [
-      "work-08.jpg"
+      "shop/mushroom-8.jpg"
     ],
     "description": "A dark mushroom form with a bright red cap, from the mushroom series.",
     "dimensions": "",

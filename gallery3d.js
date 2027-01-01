@@ -1,14 +1,13 @@
 // Gallery: a room you can walk around, with the pieces on pedestals.
 //
-// The pieces come from the shop's Google Sheet (via Shop.load). Each stands on
-// its pedestal as a cut-out photograph that turns to face you; pieces with a
-// second photograph show it when you walk round to the back. The Selected Work
+// The pieces come from gallery-data.js (separate from the shop). Each stands on
+// its pedestal as a cut-out photograph that turns to face you. The studio
 // photographs hang on the walls and the studio video plays on the far wall.
 //
 //   roam   – drag to look, W A S D / arrow keys or click the floor to walk
 //   focus  – click a piece (or ‹ ›) to walk up to it; its card appears
 //   close  – click it again for a closer look; drag to walk round it
-//   open   – click it once more (or "View piece") for its page
+//   open   – click it once more (or "View photograph") for the full photograph
 
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -23,19 +22,20 @@ const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t
 const easeInOut = (t) => 0.5 - 0.5 * Math.cos(Math.PI * t);
 
 // ── The pieces ──────────────────────────────────────────────────────────────
-let items = [];
-try { items = await Shop.load(); } catch (e) { items = []; }
+const items = typeof GALLERY !== 'undefined' ? GALLERY : [];
+const wallPhotos = typeof GALLERY_WALL !== 'undefined' ? GALLERY_WALL : [];
 
-const pageFor = (p) => `product.html?id=${encodeURIComponent(p.id)}`;
-// photographs listed as plain filenames have a cut-out version in images/cut
-const cutFor = (src) => (/^https?:/i.test(src) ? null : `./images/cut/${src.replace(/\.[a-z]+$/i, '.webp')}`);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const photoFor = (p) => `./images/gallery/${p.photo}`;
+const cutFor = (p) => `./images/gallery/cut/${p.cut}`;
 
 function showFallback() {
   const list = $('fallbackList');
   list.innerHTML = items.map((p) => `
-    <li><a href="${pageFor(p)}">
-      <img src="${Shop.esc(cutFor(p.images[0]) || Shop.img(p.images[0]))}" alt="${Shop.esc(p.name)}" loading="lazy">
-      ${Shop.esc(p.name)}${p.status === 'sold' ? ' · Sold' : ''}</a></li>`).join('');
+    <li><a href="${esc(photoFor(p))}">
+      <img src="${esc(cutFor(p))}" alt="${esc(p.name)}" loading="lazy">
+      ${esc(p.name)}</a></li>`).join('');
   $('fallback').classList.add('is-on');
   veil.classList.add('is-gone');
 }
@@ -71,8 +71,7 @@ function tex(url, onLoad, onError) {
 // ── The room ────────────────────────────────────────────────────────────────
 const EYE = 1.6;
 const PED_H = 1.0, PED_W = 0.56;
-const ROW_X = 2.4, GAP = 4.2, FIRST_Z = -1.2;
-const SCALE = 1.7;                                 // pieces a little larger than life, for the screen
+const ROW_X = 2.4, GAP = 3.7, FIRST_Z = -1.2;
 const rows = Math.max(1, Math.ceil(items.length / 2));
 const ROOM_W = 12, ROOM_H = 4.2;
 const Z_FRONT = 5, Z_BACK = FIRST_Z - (rows - 1) * GAP - 5.5;
@@ -193,13 +192,10 @@ const clickable = [floor];
 // ── Pedestals and pieces ────────────────────────────────────────────────────
 const pedMat = new THREE.MeshStandardMaterial({ color: '#f4f3ef', roughness: 0.55, envMapIntensity: 0.7 });
 
+const HEIGHTS = { tall: 0.62, medium: 0.5, small: 0.4 };
 function sizeOf(p, aspect) {
-  const H = parseFloat((p.dimensions.match(/H:\s*([\d.]+)/i) || [])[1]) || 18;
-  const Wd = parseFloat((p.dimensions.match(/W:\s*([\d.]+)/i) || [])[1]);
-  let w = Wd ? (Wd / 100) * SCALE : ((H / 100) * SCALE) * aspect;
-  let h = w / aspect;
-  if (h > 0.62) { h = 0.62; w = h * aspect; }
-  return { w, h };
+  const h = HEIGHTS[p.size] || HEIGHTS.medium;
+  return { w: h * aspect, h };
 }
 
 const pieces = items.map((p, i) => {
@@ -224,8 +220,8 @@ const pieces = items.map((p, i) => {
 
   const piece = { p, i, x, z, side, group, ped, w: 0.3, h: 0.3, planes: [], shadow: null };
 
-  // front photograph, and the second one (seen from behind) if there is one
-  p.images.slice(0, 2).forEach((src, k) => {
+  // the cut-out photograph
+  [p.cut].forEach((src, k) => {
     const mat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.04, toneMapped: false, color: '#f4f4f4' });
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
     plane.userData = { kind: 'piece', index: i };
@@ -249,9 +245,7 @@ const pieces = items.map((p, i) => {
       mat.needsUpdate = true;
       if (k === 1) layoutBack(piece);
     };
-    const cut = cutFor(src);
-    const photo = () => tex(Shop.img(src), place);
-    if (cut) tex(cut, place, () => photo()); else photo();
+    tex(cutFor(p), place, () => tex(photoFor(p), place));
   });
   piece.shadow = softShadow(1, 1, x, PED_H + 0.003, z, 0.5);
   piece.shadow.rotation.z = Math.PI / 2;
@@ -282,22 +276,11 @@ function makeLabel(piece) {
     g.font = '500 40px Inter, sans-serif';
     g.fillText(p.name, 34, 74, w - 68);
     g.fillStyle = '#6b7076';
-    g.font = '22px Michroma, sans-serif';
-    g.fillText((p.type || '').toUpperCase(), 34, 120, w - 68);
-    g.fillStyle = '#2f3338';
-    g.font = '500 30px Inter, sans-serif';
-    const price = Shop.price(p);
-    g.fillText(price, 34, 180);
-    if (p.status === 'sold' || p.status === 'reserved') {
-      const px = 34 + g.measureText(price).width + 30;
-      g.beginPath();
-      g.arc(px, 170, 11, 0, Math.PI * 2);
-      if (p.status === 'sold') { g.fillStyle = '#c8102e'; g.fill(); }
-      else { g.strokeStyle = '#c8102e'; g.lineWidth = 4; g.stroke(); }
-      g.fillStyle = '#6b7076';
-      g.font = '24px Inter, sans-serif';
-      g.fillText(p.status === 'sold' ? 'Sold' : 'Reserved', px + 24, 179);
-    }
+    g.font = '20px Michroma, sans-serif';
+    g.fillText('ASHIF SHERIFF', 34, 120, w - 68);
+    g.fillStyle = '#4a4f55';
+    g.font = '26px Inter, sans-serif';
+    g.fillText(p.note || 'Ceramic', 34, 176, w - 68);
   });
   const mat = new THREE.MeshStandardMaterial({ map: draw(), roughness: 0.6 });
   const label = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.103), mat);
@@ -310,20 +293,24 @@ function makeLabel(piece) {
 
 // ── On the walls ────────────────────────────────────────────────────────────
 const frameMat = new THREE.MeshStandardMaterial({ color: '#26282b', roughness: 0.5, metalness: 0.2 });
-const works = Array.from({ length: 8 }, (_, k) => `./images/work-0${k + 1}.jpg`);
-works.forEach((src, k) => {
-  const row = Math.floor(k / 2);
+// spread the photographs evenly down both walls, alternating sides
+wallPhotos.forEach((src, k) => {
   const side = k % 2 === 0 ? -1 : 1;
-  const z = FIRST_Z - row * GAP;
-  if (z < Z_BACK + 1.5) return;
+  const z = FIRST_Z - 0.4 - ((k + 0.5) / wallPhotos.length) * ((rows - 1) * GAP + 0.8);
   const x = side * (ROOM_W / 2 - 0.03);
   const ry = -side * Math.PI / 2;
-  const w = 0.72, h = 1.08, y = 1.72;
+  const h = 1.2, w = h * 0.72, y = 1.75;
   const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, h + 0.1, 0.04), frameMat);
   frame.position.set(x, y, z);
   frame.rotation.y = ry;
-  const pic = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
-    new THREE.MeshBasicMaterial({ map: tex(src), toneMapped: false, color: '#f0f0f0' }));
+  const picMat = new THREE.MeshBasicMaterial({ toneMapped: false, color: '#f0f0f0' });
+  picMat.map = tex(`./images/gallery/${src}`, (t) => {
+    // keep each photograph's own proportions
+    const a = t.image.width / t.image.height;
+    pic.scale.set((h * a) / w, 1, 1);
+    frame.scale.set((h * a + 0.1) / (w + 0.1), 1, 1);
+  });
+  const pic = new THREE.Mesh(new THREE.PlaneGeometry(w, h), picMat);
   pic.position.set(x - side * 0.022, y, z);
   pic.rotation.y = ry;
   const look = { x, y, z };
@@ -441,17 +428,10 @@ function showCard() {
   const piece = pieces[cur];
   if (!piece) return;
   const p = piece.p;
-  $('cardType').textContent = p.type;
+  $('cardType').textContent = 'Ashif Sheriff';
   $('cardName').textContent = p.name;
-  $('cardMeta').textContent = [p.dimensions, p.material].filter(Boolean).join(' · ');
-  const price = $('cardPrice');
-  price.textContent = Shop.price(p);
-  if (p.status === 'sold' || p.status === 'reserved') {
-    const dot = document.createElement('span');
-    dot.className = 'dot' + (p.status === 'reserved' ? ' is-reserved' : '');
-    price.append(dot, p.status === 'sold' ? 'Sold' : 'Reserved');
-  }
-  $('cardOpen').href = pageFor(p);
+  $('cardMeta').textContent = p.note || '';
+  $('cardPrice').textContent = '';
   $('cardCloser').textContent = mode === 'close' ? 'Step back' : 'Take a closer look';
   card.classList.add('is-open');
   updateCount();
@@ -463,9 +443,25 @@ function updateCount() {
     : `Gallery · ${pieces.length} pieces`;
 }
 
+// the full photograph of a piece
+const photo = $('photo');
 function open(i) {
-  window.location.href = pageFor(pieces[i].p);
+  const p = pieces[i].p;
+  $('photoImg').src = photoFor(p);
+  $('photoImg').alt = p.name;
+  $('photoName').textContent = p.name;
+  $('photoAsk').href = `contact.html?piece=${encodeURIComponent(p.name)}`;
+  photo.classList.add('is-on');
+  $('photoClose').focus();
 }
+function closePhoto() {
+  photo.classList.remove('is-on');
+  canvas.focus();
+}
+const photoOpen = () => photo.classList.contains('is-on');
+$('photoClose').addEventListener('click', closePhoto);
+photo.addEventListener('click', (e) => { if (e.target === photo || e.target.id === 'photoImg') closePhoto(); });
+$('cardOpen').addEventListener('click', () => open(cur));
 
 function nearestAhead() {
   let best = 0, bestD = Infinity;
@@ -568,7 +564,7 @@ function hover(cx, cy) {
   canvas.classList.toggle('is-pointing', u.kind === 'piece' || u.kind === 'wall');
   if (u.kind === 'piece') {
     const p = pieces[u.index].p;
-    tip.textContent = p.name + (p.status === 'sold' ? ' · Sold' : '');
+    tip.textContent = p.name;
     tip.style.transform = `translate(${cx + 16}px, ${cy + 14}px)`;
     tip.classList.add('is-on');
   } else tip.classList.remove('is-on');
@@ -627,6 +623,10 @@ window.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.target.closest && e.target.closest('a, button') && (e.key === 'Enter' || e.key === ' ')) return;
   const k = e.key.toLowerCase();
+  if (photoOpen()) {
+    if (k === 'escape' || k === 'backspace') { closePhoto(); e.preventDefault(); }
+    return;
+  }
   if (mode !== 'roam') {
     if (k === 'arrowright' || k === ']') { focus(cur + 1); e.preventDefault(); return; }
     if (k === 'arrowleft' || k === '[') { focus(cur - 1); e.preventDefault(); return; }
@@ -697,7 +697,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-// back from a piece's page: stand where you were
+// coming back to the gallery: stand where you were
 let returning = null;
 try { returning = sessionStorage.getItem('gallery-piece'); } catch (e) { /* storage unavailable */ }
 const ri = pieces.findIndex((pc) => pc.p.id === returning);

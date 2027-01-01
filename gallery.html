@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gallery — Ashif Sheriff</title>
-  <meta name="description" content="Walk through Ashif Sheriff's ceramic gallery: one-of-a-kind vessels and sculptures on pedestals." />
+  <meta name="description" content="Walk through Ashif Sheriff's ceramic gallery: vessels and forms on pedestals." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Inter:wght@400;500&display=swap" rel="stylesheet">
@@ -336,6 +336,52 @@
     .fallback a { color: var(--etch); text-decoration: none; font-size: 13px; }
     .fallback img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #f2f1ee; display: block; margin-bottom: 8px; }
 
+
+    /* the full photograph of a piece */
+    .photo {
+      position: fixed;
+      inset: 0;
+      z-index: 8;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      place-items: center;
+      padding: 64px 24px 20px;
+      background: rgba(205, 209, 213, .94);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .45s ease;
+    }
+    .photo.is-on { opacity: 1; pointer-events: auto; }
+    .photo img {
+      max-width: 100%;
+      max-height: 100%;
+      min-height: 0;
+      object-fit: contain;
+      box-shadow: 0 18px 50px rgba(30, 34, 40, .25);
+    }
+    .photo-bar {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--etch);
+    }
+    .photo-bar .btn { width: auto; padding: 11px 18px; }
+    .photo-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border: 0;
+      background: none;
+      font-size: 26px;
+      color: var(--etch);
+      cursor: pointer;
+    }
+
     @media (max-width: 640px) {
       .g-nav { top: 10px; padding: 4px; gap: 0; }
       .g-nav a { padding: 8px 7px; font-size: 8px; letter-spacing: .18em; }
@@ -378,7 +424,7 @@
     <p class="card-price" id="cardPrice"></p>
     <div class="card-actions">
       <button class="btn" id="cardCloser" type="button">Take a closer look</button>
-      <a class="btn btn-primary" id="cardOpen" href="shop.html">View piece</a>
+      <button class="btn btn-primary" id="cardOpen" type="button">View photograph</button>
     </div>
   </aside>
 
@@ -391,6 +437,15 @@
   <p class="g-help etched" id="help"></p>
   <div class="tip plate" id="tip"></div>
 
+  <div class="photo" id="photo" role="dialog" aria-modal="true" aria-label="Photograph">
+    <button class="photo-close" id="photoClose" type="button" aria-label="Close">×</button>
+    <img id="photoImg" alt="">
+    <div class="photo-bar">
+      <span class="mono" id="photoName"></span>
+      <a class="btn" id="photoAsk" href="contact.html">Enquire</a>
+    </div>
+  </div>
+
   <div class="veil" id="veil"><p>Entering the gallery</p></div>
 
   <section class="fallback" id="fallback">
@@ -400,12 +455,11 @@
   <noscript>
     <section class="fallback is-on">
       <h1>Gallery</h1>
-      <p style="text-align:center"><a href="shop.html">See every piece in the shop</a></p>
+      <p style="text-align:center"><a href="shop.html">Visit the shop</a></p>
     </section>
   </noscript>
 
-  <script src="products.js"></script>
-  <script src="shop-data.js"></script>
+  <script src="gallery-data.js"></script>
   <script type="module" src="gallery3d.js"></script>
 </body>
 
